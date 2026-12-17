@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1/998001 Explorer: Every 3-Digit Number Except 998</title>
+<meta name="description" content="Interactive explorer for 1/998001, 1/9801 and 1/81. See the decimal count 000, 001, 002 and so on, find any number, and watch exactly why 998 goes missing.">
+<link rel="canonical" href="https://myhlow.github.io/decimal-pattern-explorer/">
+<style>
+  :root{--navy:#1a2f45;--ink:#2c3e50;--muted:#566573;--blue:#1e5c87;--green:#117a65;--purple:#6c3483;--gold:#b7950b;--red:#c0392b;--line:#d5e8f0;--bg:#f4f8fb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  header{background:var(--navy);color:#e8f4f8;padding:28px 20px}
+  header .wrap{max-width:900px;margin:0 auto}
+  header .tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7fb3d3}
+  header h1{margin:6px 0 8px;font-size:28px;line-height:1.25;color:#fff}
+  header p{margin:0;color:#a9cce3;max-width:720px}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 20px;overflow:hidden}
+  .card h2{margin:0;padding:12px 18px;color:#fff;font-size:17px}
+  .card .body{padding:16px 18px}
+  .h-blue{background:var(--blue)}.h-green{background:var(--green)}.h-purple{background:var(--purple)}.h-gold{background:var(--gold)}.h-navy{background:#2c3e50}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{font:inherit;font-size:14px;border-radius:6px;border:1px solid var(--blue);padding:7px 12px;cursor:pointer;background:#fff;color:var(--blue);font-weight:600}
+  button.on{background:var(--blue);color:#fff}
+  .den button{font-family:ui-monospace,Menlo,Consolas,monospace}
+  input{font:inherit;font-size:16px;border-radius:6px;border:1px solid #b9cbd8;padding:7px 10px;width:110px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .stat{background:#f8fbfd;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+  .stat .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;color:var(--navy)}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat.miss .v{color:var(--red)}
+  .dec{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--navy);color:#e8f4f8;border-radius:6px;padding:10px 12px;word-break:break-all;line-height:1.8}
+  .dec .gap{background:var(--red);color:#fff;border-radius:3px;padding:0 3px}
+  .dec .dim{color:#7fb3d3}
+  .cells{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px;max-height:420px;overflow:auto;padding:2px}
+  .cell{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:2px 4px;border-radius:3px;color:#1a2f45}
+  .cell.miss{outline:2px solid var(--red);outline-offset:1px}
+  .cell.hit{outline:3px solid #000;outline-offset:1px}
+  canvas{width:100%;max-width:520px;height:auto;display:block;margin:10px auto 0;border-radius:6px;image-rendering:pixelated;cursor:crosshair}
+  .status{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:6px;background:#eaf4fb;border-left:4px solid #2980b9}
+  .status.ok{background:#e9f7ef;border-left-color:#27ae60}
+  .status.bad{background:#fdedec;border-left-color:var(--red)}
+  .add{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;background:#f8fbfd;border:1px solid var(--line);border-radius:6px;padding:10px 12px;white-space:pre;line-height:1.7}
+  .add .c{color:var(--red);font-weight:700}
+  .add .s{color:var(--green);font-weight:700}
+  .m{font-family:ui-monospace,Menlo,Consolas,monospace;background:#eef3f7;padding:1px 6px;border-radius:4px;white-space:nowrap}
+  .muted{color:var(--muted);font-size:14px}
+  .links a{color:var(--blue)}
+  footer{max-width:900px;margin:0 auto;padding:0 20px 30px;font-size:13px;color:var(--muted)}
+  footer a{color:var(--blue)}
+  @media(max-width:560px){header h1{font-size:22px}.add{font-size:11.5px;padding:10px 8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="tag">Techucation · Interactive Maths</div>
+  <h1>1/998001 Explorer</h1>
+  <p>Divide 1 by 998001 and the decimal counts 000, 001, 002, … all the way to 999, skipping exactly one number: 998. Explore the pattern, search for any number, and see exactly where the missing one goes.</p>
+</div></header>
+<main>
+
+<section class="card">
+  <h2 class="h-blue">1 · Pick a fraction</h2>
+  <div class="body">
+    <div class="row den" id="den"></div>
+    <div class="stats" id="stats"></div>
+    <p class="muted" style="margin:10px 0 0">Every number here is computed live by long division in your browser, not typed in.</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="h-green">2 · The decimal, block by block</h2>
+  <div class="body">
+    <div class="dec" id="decStart"></div>
+    <p class="muted" style="margin:10px 0 4px">…and the end of one full cycle, just before it repeats:</p>
+    <div class="dec" id="decEnd"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="vMap">Colour map</button><button id="vNum">Number grid</button>
+      <span class="muted" id="vHint"></span>
+    </div>
+    <canvas id="map" width="320" height="320"></canvas>
+    <div class="cells" id="cells" style="display:none"></div>
+    <div class="status" id="tap" style="display:none"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="h-purple">3 · Find a number</h2>
+  <div class="body">
+    <div class="row"><input id="q" inputmode="numeric" placeholder="e.g. 123"><button id="find" class="on">Find</button><button id="find998">Try the missing one</button></div>
+    <div class="status" id="res" style="display:none"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="h-gold">4 · Why exactly one number goes missing</h2>
+  <div class="body">
+    <p>Start from the series</p><div class="add">1/(1 − x)² = 1 + 2x + 3x² + 4x³ + …</div><p>and put <span class="m" id="xval">x = 1/1000</span>. Dividing both sides by the extra factor gives</p>
+    <div class="add" id="series"></div>
+    <p>So block number <i>n</i> of the decimal wants to hold the number <i>n − 1</i>. That works perfectly until the numbers need one more digit than a block has room for. Line the terms up near the end of the count and add them:</p>
+    <div class="add" id="carry"></div>
+    <p id="carryText"></p>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="h-navy">5 · Learn more</h2>
+  <div class="body links">
+    <p>Read the full write-up, with the algebra and the history of this fraction: <a href="https://malcolmlow.com/2025/08/06/mathematical-patterns-the-curious-case-of-1-998001/">Mathematical Patterns: The Curious Case of 1/998001</a>.</p>
+    <p>More interactive tools: <a href="https://myhlow.github.io/po-shen-loh-solver/">Po-Shen Loh Method Solver</a> · <a href="https://myhlow.github.io/deutsch-jozsa-simulator/">Deutsch-Jozsa Algorithm Simulator</a></p>
+  </div>
+</section>
+</main>
+<footer>Built by Malcolm Low for <a href="https://malcolmlow.com/">Techucation</a>. Free to use in classrooms.</footer>
+
+<script>
+const DENS=[{k:1},{k:2},{k:3},{k:4}].map(o=>{const b=10**o.k-1;return{...o,den:b*b,label:"1/"+(b*b).toLocaleString("en-US").replace(/,/g,"")}});
+let cur=DENS[2],data=null,view="map";
+const pad=(v,k)=>String(v).padStart(k,"0");
+
+function compute(d){ // long division until remainder returns to 1
+  const digits=[];let r=1;
+  do{r*=10;digits.push(Math.floor(r/d.den));r%=d.den}while(r!==1&&digits.length<200000);
+  const period=digits.length,k=d.k,blocks=[];
+  for(let i=0;i<period;i+=k)blocks.push(+digits.slice(i,i+k).join(""));
+  const seen=new Set(blocks),missing=[];for(let v=0;v<10**k;v++)if(!seen.has(v))missing.push(v);
+  const pos=new Map();blocks.forEach((v,i)=>{if(!pos.has(v))pos.set(v,i)});
+  return{digits,period,blocks,missing,pos,k}}
+
+function color(v,k){const t=v/(10**k-1);return `hsl(${210-t*170},${55+t*20}%,${88-t*38}%)`}
+
+function render(){
+  data=compute(cur);const{k,period,blocks,missing}=data,N=10**k;
+  document.querySelectorAll("#den button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k));
+  document.getElementById("stats").innerHTML=
+   `<div class="stat"><div class="v">${period.toLocaleString("en-US")}</div><div class="l">digits before it repeats</div></div>`+
+   `<div class="stat"><div class="v">${blocks.length.toLocaleString("en-US")}</div><div class="l">blocks of ${k} digit${k>1?"s":""} per cycle</div></div>`+
+   `<div class="stat"><div class="v">${new Set(blocks).size.toLocaleString("en-US")} / ${N.toLocaleString("en-US")}</div><div class="l">different ${k}-digit numbers that appear</div></div>`+
+   `<div class="stat miss"><div class="v">${missing.map(v=>pad(v,k)).join(", ")}</div><div class="l">never appears</div></div>`;
+  const show=Math.min(blocks.length,k===1?9:k===2?20:k===3?16:12);
+  document.getElementById("decStart").innerHTML=`${cur.label} = 0.`+blocks.slice(0,show).map(v=>pad(v,k)).join(" ")+` <span class="dim">…</span>`;
+  const gi=blocks.indexOf(N-1); // where the skip happens: right before N-1
+  const tail=blocks.slice(Math.max(0,gi-5)).map((v,i,a)=>{const s=pad(v,k);return v===N-1?`<span class="gap">${pad(N-2,k)} ✗</span> ${s}`:s});
+  document.getElementById("decEnd").innerHTML=`<span class="dim">…</span> `+tail.join(" ")+` <span class="dim">| ${blocks.slice(0,3).map(v=>pad(v,k)).join(" ")} … repeats</span>`;
+  drawMap();drawCells();explain();
+  document.getElementById("res").style.display="none";document.getElementById("tap").style.display="none";
+  document.getElementById("q").placeholder="e.g. "+pad(Math.floor(N*0.123),k).slice(0,k);
+}
+let side=1,hit=-1;
+function drawMap(){const{blocks,k}=data,N=10**k,cv=document.getElementById("map");
+  side=Math.ceil(Math.sqrt(blocks.length));const cs=Math.max(4,Math.floor(320/side)),M=Math.ceil(side*cs/22);cv.width=cv.height=side*cs+2*M;
+  const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.translate(M,M);cv.dataset.m=M;
+  blocks.forEach((v,i)=>{g.fillStyle=color(v,k);g.fillRect((i%side)*cs,Math.floor(i/side)*cs,cs,cs)});
+  const gi=blocks.indexOf(N-1);const mark=(i,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.strokeRect((i%side)*cs+w/2,Math.floor(i/side)*cs+w/2,cs-w,cs-w)};
+  const ring=(i,c)=>{const cx=(i%side)*cs+cs/2,cy=Math.floor(i/side)*cs+cs/2,R=Math.max(cs*1.6,cv.width/28);g.strokeStyle=c;g.lineWidth=Math.max(2,cv.width/120);g.beginPath();g.arc(cx,cy,R,0,7);g.stroke()};
+  if(gi>=0){mark(gi,"#c0392b",Math.max(1,cs/4));ring(gi,"#c0392b")}
+  if(hit>=0){mark(hit,"#000",Math.max(1,cs/4));ring(hit,"#000")}
+  cv.dataset.cs=cs;
+  document.getElementById("vHint").textContent=view==="map"?"Tap a square to read it. Red ring: the skip.":"Red outline: the skip.";}
+function drawCells(){if(view!=="num")return;const{blocks,k}=data,N=10**k,el=document.getElementById("cells");
+  el.innerHTML=blocks.map((v,i)=>`<span class="cell${v===N-1?" miss":""}${i===hit?" hit":""}" id="c${i}" style="background:${color(v,k)}">${pad(v,k)}</span>`).join("")}
+function setView(v){view=v;document.getElementById("vMap").classList.toggle("on",v==="map");document.getElementById("vNum").classList.toggle("on",v==="num");
+  document.getElementById("map").style.display=v==="map"?"block":"none";document.getElementById("cells").style.display=v==="num"?"flex":"none";drawMap();drawCells()}
+
+function find(raw){const{k,pos,blocks}=data,N=10**k,res=document.getElementById("res");
+  const s=String(raw).trim();res.style.display="block";
+  if(!/^\d+$/.test(s)||s.length>k){res.className="status bad";res.textContent=`Enter a whole number with at most ${k} digit${k>1?"s":""} (0 to ${N-1}).`;return}
+  const v=+s;
+  if(!pos.has(v)){hit=-1;res.className="status bad";
+    res.innerHTML=`<b>${pad(v,k)} never appears</b> in ${cur.label}. The count goes ${pad(N-3,k)}, ${pad(N-1,k)}, ${pad(0,k)}: a carry from the next term turns the ${pad(N-2,k)} into ${pad(N-1,k)} (section 4 shows the addition).`;drawMap();drawCells();return}
+  hit=pos.get(v);const dpos=hit*k+1;res.className="status ok";
+  res.innerHTML=`<b>${pad(v,k)}</b> is block #${(hit+1).toLocaleString("en-US")}: digits ${dpos.toLocaleString("en-US")} to ${(dpos+k-1).toLocaleString("en-US")} after the decimal point, and again every ${data.period.toLocaleString("en-US")} digits after that.`+
+   `<br><span class="m">…${[-2,-1].map(o=>blocks[(hit+o+blocks.length)%blocks.length]).map(x=>pad(x,k)).join(" ")} <b>${pad(v,k)}</b> ${[1,2].map(o=>blocks[(hit+o)%blocks.length]).map(x=>pad(x,k)).join(" ")}…</span>`;
+  drawMap();drawCells();if(view==="num"){const c=document.getElementById("c"+hit);c&&c.scrollIntoView({block:"nearest"})}}
+
+function explain(){const{k}=data,N=10**k,b=N-1;
+  document.getElementById("xval").textContent=`x = 1/${N}`;
+  const sup=n=>String(n).replace(/\d/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);document.getElementById("series").innerHTML=`1/${b*b} = ${[1,2,3].map(n=>`${n}/${N}${sup(n+1)}`).join(" + ")} + …`;
+  // column addition near the end: terms n = N-3 .. N+1 placed at blocks n+1
+  const ns=[N-3,N-2,N-1,N,N+1],cols=ns.length+1,W=k;// columns = blocks N-2 .. N+2
+  const firstBlock=N-2;const lines=[];
+  const blockLbl="block #".padEnd(10)+Array.from({length:cols},(_,j)=>String(firstBlock+j).padStart(W+1)).join(" ");
+  ns.forEach(n=>{const col=n+1-firstBlock;const str=String(n);let cells=Array(cols).fill(" ".repeat(W+1));
+    if(str.length<=W)cells[col]=pad(n,W).padStart(W+1);
+    else{cells[col]=str.slice(-W).padStart(W+1);cells[col-1]=`<span class="c">${str.slice(0,-W).padStart(W+1)}</span>`}
+    lines.push(("term "+n).padEnd(10)+cells.join(" "))});
+  const sum=[N-3,N-1,0,1,2];const sumCells=[pad(N-3,W),pad(N-1,W),pad(0,W),pad(1,W),"…",""].map(s=>s.padStart(W+1));
+  const carryRow="carries".padEnd(10)+["","1","","","",""].map(c=>(c?`<span class="c">${c.padStart(W+1)}</span>`:" ".repeat(W+1))).join(" ");
+  // sum row aligned: blocks N-2..N+2 hold N-3, N-1, 0, 1, 2
+  document.getElementById("carry").innerHTML=blockLbl+"\n"+lines.join("\n")+"\n"+carryRow+"\n"+"-".repeat(10+cols*(W+2))+"\n"+
+    `<span class="s">${"result".padEnd(10)}${sumCells.slice(0,cols).join(" ")}</span>`;
+  document.getElementById("carryText").innerHTML=`Term ${N} is the first one with ${k+1} digits, so its leading <span class="c" style="color:#c0392b;font-weight:700">1</span> spills into block #${N}, where ${pad(N-1,k)} + 1 = ${N}. That overflows again: block #${N} keeps <span class="m">${pad(0,k)}</span> and carries a 1 back into block #${N-1}, which was about to show <span class="m">${pad(N-2,k)}</span>. It becomes <span class="m">${pad(N-1,k)}</span> instead. Every later term also spills a 1 backwards, which is why the count restarts cleanly at ${pad(0,k)}, ${pad(1,k)}, ${pad(2,k)}. So <b>${pad(N-2,k)} is the one number that is never written</b>, and one cycle is ${N-1} blocks, or ${(k*(N-1)).toLocaleString("en-US")} digits.`}
+
+document.getElementById("den").innerHTML=DENS.map(d=>`<button data-k="${d.k}">${d.label}</button>`).join("");
+document.querySelectorAll("#den button").forEach(b=>b.onclick=()=>{cur=DENS.find(d=>d.k===+b.dataset.k);hit=-1;render()});
+document.getElementById("vMap").onclick=()=>setView("map");document.getElementById("vNum").onclick=()=>setView("num");
+document.getElementById("find").onclick=()=>find(document.getElementById("q").value);
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")find(e.target.value)});
+document.getElementById("find998").onclick=()=>{const v=pad(10**data.k-2,data.k);document.getElementById("q").value=v;find(v)};
+document.getElementById("map").addEventListener("click",e=>{const cv=e.currentTarget,r=cv.getBoundingClientRect(),cs=+cv.dataset.cs;
+  const M=+cv.dataset.m,x=Math.floor(((e.clientX-r.left)*cv.width/r.width-M)/cs),y=Math.floor(((e.clientY-r.top)*cv.height/r.height-M)/cs),i=y*side+x,t=document.getElementById("tap");
+  if(x<0||y<0||x>=side||i>=data.blocks.length)return;const v=data.blocks[i],N=10**data.k;t.style.display="block";
+  t.innerHTML=`Block #${(i+1).toLocaleString("en-US")}: <b>${pad(v,data.k)}</b>`+(v===N-1?` <span style="color:#c0392b">(the skip: ${pad(N-2,data.k)} should have been here)</span>`:"")});
+const qk=+new URLSearchParams(location.search).get("k");if(qk>=1&&qk<=4)cur=DENS[qk-1];
+render();setView(cur.k<=2?"num":"map");
+</script>
+</body>
+</html>
